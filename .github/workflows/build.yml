@@ -1,32 +1,34 @@
-name: Build AR Reality Arena from ZIP
+
+name: Build AR Reality Arena
 
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'AR_REALITY_ARENA_GitHub.zip'
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Download repository
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract project ZIP
+      - name: Extract ZIP
         run: |
+          mkdir project
           unzip -o AR_REALITY_ARENA_GitHub.zip -d project
+
+      - name: Build APK
+        run: |
           cd project
-          if [ -f gradlew ]; then chmod +x gradlew; ./gradlew assembleDebug
-          else
-            gradle assembleDebug
-          fi
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
